@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Análisis Matemático I — Plan de Estudio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; }
+  .header { background: #fff; border-bottom: 1px solid #e5e5e0; padding: 16px; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 17px; font-weight: 600; }
+  .header p { font-size: 12px; color: #888; margin-top: 2px; }
+  .progress-wrap { background: #e8e8e3; border-radius: 6px; height: 7px; margin: 10px 0 4px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #1D9E75; border-radius: 6px; transition: width 0.4s; }
+  .progress-label { font-size: 11px; color: #888; text-align: right; }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 16px; }
+  .stat { background: #fff; border-radius: 10px; padding: 10px 6px; text-align: center; border: 1px solid #e8e8e3; }
+  .stat-num { font-size: 20px; font-weight: 600; }
+  .stat-label { font-size: 10px; color: #888; margin-top: 2px; }
+  .units { padding: 0 16px 32px; }
+  .unit { background: #fff; border: 1px solid #e5e5e0; border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .unit-header { display: flex; align-items: center; gap: 10px; padding: 14px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .unit-header:active { background: #f5f5f0; }
+  .unit-badge { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .unit-info { flex: 1; }
+  .unit-title { font-size: 15px; font-weight: 600; }
+  .unit-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .unit-chevron { font-size: 11px; color: #bbb; transition: transform 0.2s; }
+  .unit-chevron.open { transform: rotate(90deg); }
+  .unit-body { border-top: 1px solid #f0f0eb; padding: 6px 8px 10px; display: none; }
+  .unit-body.open { display: block; }
+  .topic { display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .topic:active { background: #f5f5f0; }
+  .check { width: 22px; height: 22px; min-width: 22px; border-radius: 6px; border: 1.5px solid #d0d0cb; background: #fff; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.15s; }
+  .check.done { background: #1D9E75; border-color: #1D9E75; }
+  .check.done::after { content: ''; display: block; width: 5px; height: 10px; border: 2.5px solid #fff; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px,-1px); }
+  .topic-name { font-size: 14px; line-height: 1.45; color: #1a1a1a; }
+  .topic-name.done { color: #aaa; text-decoration: line-through; }
+  .topic-file { font-size: 11px; color: #1D9E75; margin-top: 3px; }
+  .section-lbl { font-size: 10px; font-weight: 600; color: #bbb; text-transform: uppercase; letter-spacing: 0.07em; padding: 6px 6px 4px; }
+  .reset-btn { font-size: 12px; color: #888; background: none; border: 1px solid #e0e0db; border-radius: 8px; padding: 5px 10px; cursor: pointer; float: right; margin-top: 8px; }
+  .unit-mini-bar { height: 3px; background: #f0f0eb; }
+  .unit-mini-fill { height: 100%; transition: width 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div>
+      <h1>Análisis Matemático I</h1>
+      <p>Teórico · UTN Córdoba</p>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">Reiniciar</button>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="globalBar" style="width:0%"></div></div>
+  <div class="progress-label" id="globalLabel">0 de 0 temas</div>
+</div>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total</div></div>
+  <div class="stat"><div class="stat-num" id="s-done" style="color:#1D9E75">0</div><div class="stat-label">Listos</div></div>
+  <div class="stat"><div class="stat-num" id="s-pend" style="color:#BA7517">0</div><div class="stat-label">Pendientes</div></div>
+  <div class="stat"><div class="stat-num" id="s-pct">0%</div><div class="stat-label">Progreso</div></div>
+</div>
+
+<div class="units" id="units"></div>
+
+<script>
+const DATA = [
+  {
+    id:'u1y2', title:'Unidades 1 y 2', sub:'Conjuntos, funciones y dominio',
+    color:{badge:'#E1F5EE',text:'#0F6E56',fill:'#1D9E75'},
+    topics:[
+      {id:'t01',name:'Intervalos: tipos (abierto, cerrado, semiabierto)',file:'Unidad_1_B.pdf',url:'https://drive.google.com/file/d/10XxF79oBCtcdcGvZFZUKXLgNKzGnjgqT/view'},
+      {id:'t02',name:'Entornos y entornos reducidos',file:'Unidad_1_Intervalos y Entornos.pdf',url:'https://drive.google.com/file/d/1XjXEUj1Nt2C5v0Vj9IccCVMAsd6A6QlG/view'},
+      {id:'t03',name:'Cotas superiores e inferiores, supremo e ínfimo',file:'Puntos_Ac_Aislados.pdf',url:'https://drive.google.com/file/d/1uVFxnxrgeh-e4yXmzcKo4xJepyAZS3i2/view'},
+      {id:'t04',name:'Puntos de acumulación y puntos aislados',file:'Puntos_Ac_Aislados.pdf',url:'https://drive.google.com/file/d/1uVFxnxrgeh-e4yXmzcKo4xJepyAZS3i2/view'},
+      {id:'t05',name:'Concepto de función: dominio, codominio, imagen',file:'TEORICO 2026.pdf',url:'https://drive.google.com/file/d/1ggYIq_D_pToKQYHVTW-8-jmUzFv_V0pg/view'},
+      {id:'t06',name:'Cálculo del dominio (división, raíz par, logaritmo)',file:'TEORICO 2026.pdf',url:'https://drive.google.com/file/d/1ggYIq_D_pToKQYHVTW-8-jmUzFv_V0pg/view'},
+      {id:'t07',name:'Funciones trigonométricas y a trozos: dominio',file:'TEORICO 2026.pdf',url:'https://drive.google.com/file/d/1ggYIq_D_pToKQYHVTW-8-jmUzFv_V0pg/view'},
+      {id:'t08',name:'Imagen (rango/recorrido) de una función',file:'Funciones_Unidad 2.pdf',url:'https://drive.google.com/file/d/1UDKLkD6dX3BRPcYIIaxxIBLmL6JMFk5X/view'},
+      {id:'t09',name:'Funciones inyectivas, suryectivas y biyectivas',file:'Funciones_Unidad 2.pdf',url:'https://drive.google.com/file/d/1UDKLkD6dX3BRPcYIIaxxIBLmL6JMFk5X/view'},
+    ]
+  },
+  {
+    id:'u3y4', title:'Unidades 3 y 4', sub:'Límites, continuidad y asíntotas',
+    color:{badge:'#E6F1FB',text:'#185FA5',fill:'#378ADD'},
+    topics:[
+      {id:'t10',name:'Concepto intuitivo de límite, punto de acumulación',file:'Limites.pdf',url:'https://drive.google.com/file/d/1XfN2LAQWPI2SN7iD3mQWaN_6Kmxx1iii/view'},
+      {id:'t11',name:'Definición formal de límite (ε-δ de Cauchy)',file:'Lim.pdf',url:'https://drive.google.com/file/d/1DtI1Br84RJWG2JX_0t5AdprgVezuP_uT/view'},
+      {id:'t12',name:'Límites laterales (izquierdo y derecho)',file:'Lim.pdf',url:'https://drive.google.com/file/d/1DtI1Br84RJWG2JX_0t5AdprgVezuP_uT/view'},
+      {id:'t13',name:'Propiedades de los límites',file:'Limites.pdf',url:'https://drive.google.com/file/d/1XfN2LAQWPI2SN7iD3mQWaN_6Kmxx1iii/view'},
+      {id:'t14',name:'Límites determinados e indeterminados (7 formas)',file:'Límites y continuidad.pdf',url:'https://drive.google.com/file/d/1Mvrmftqy3oVVDq_CWnImUMiwi2ePDRXq/view'},
+      {id:'t15',name:'Resolución de indeterminaciones (factoreo, racionalización)',file:'Limites.pdf',url:'https://drive.google.com/file/d/1XfN2LAQWPI2SN7iD3mQWaN_6Kmxx1iii/view'},
+      {id:'t16',name:'Límites al infinito y de cocientes de polinomios',file:'Limites.pdf',url:'https://drive.google.com/file/d/1XfN2LAQWPI2SN7iD3mQWaN_6Kmxx1iii/view'},
+      {id:'t17',name:'Límites notables (sen θ/θ y número e)',file:'Límites notables.pdf',url:'https://drive.google.com/file/d/19YyxQ3W98AXeKV1mJdrKqBIvqo51zutC/view'},
+      {id:'t18',name:'Infinitésimos: definición, propiedades y comparación',file:'Continuidad e Infinitesimos.pdf',url:'https://drive.google.com/file/d/17KdswY94hi7Un1peNDCIspaiNEUrVQiT/view'},
+      {id:'t19',name:'Continuidad en un punto: 3 condiciones',file:'Continuidad de una función.pdf',url:'https://drive.google.com/file/d/1pqcuRWCwff55MHQQvBpzjD9lUWeOpTvH/view'},
+      {id:'t20',name:'Discontinuidades: evitable, salto finito, salto infinito',file:'Continuidad e Infinitesimos.pdf',url:'https://drive.google.com/file/d/17KdswY94hi7Un1peNDCIspaiNEUrVQiT/view'},
+      {id:'t21',name:'Continuidad en intervalos, T. Valor Intermedio, Weierstrass',file:'Continuidad e Infinitesimos.pdf',url:'https://drive.google.com/file/d/17KdswY94hi7Un1peNDCIspaiNEUrVQiT/view'},
+      {id:'t22',name:'Asíntotas verticales, horizontales y oblicuas',file:'Asíntotas.pdf',url:'https://drive.google.com/file/d/1hXfCK2IPn-lnhghQwjGO8aJhqBWVECL6/view'},
+      {id:'t23',name:'Signos de una función y su vínculo con asíntotas',file:'Asíntotas.pdf',url:'https://drive.google.com/file/d/1hXfCK2IPn-lnhghQwjGO8aJhqBWVECL6/view'},
+    ]
+  },
+  {
+    id:'u5', title:'Unidad 5', sub:'Derivadas',
+    color:{badge:'#FAEEDA',text:'#854F0B',fill:'#EF9F27'},
+    topics:[
+      {id:'t24',name:'Pendiente de recta secante y concepto de derivada',file:'Derivadas_T.pdf',url:'https://drive.google.com/file/d/1m-8i-iUqQ20POgx43yQvDWQ3hiJ3nufb/view'},
+      {id:'t25',name:'Definición matemática de derivada (límite del cociente incremental)',file:'Derivadas.pdf',url:'https://drive.google.com/file/d/1xfdS64VkI5ZvvVrOic5Twm4uwgOCQqbA/view'},
+      {id:'t26',name:'Reglas básicas de derivación (potencia, constante)',file:'Derivadas_T.pdf',url:'https://drive.google.com/file/d/1m-8i-iUqQ20POgx43yQvDWQ3hiJ3nufb/view'},
+      {id:'t27',name:'Derivada de suma, resta, producto y cociente',file:'Más sobre derivadas.pdf',url:'https://drive.google.com/file/d/1Nai2LAMwulqHuFJbA6VvTrJpKxgm1ZkS/view'},
+      {id:'t28',name:'Tabla de derivadas (log, exp, trig, arco-trig)',file:'Derivadas.pdf',url:'https://drive.google.com/file/d/1xfdS64VkI5ZvvVrOic5Twm4uwgOCQqbA/view'},
+      {id:'t29',name:'Regla de la cadena (funciones compuestas)',file:'Más sobre derivadas.pdf',url:'https://drive.google.com/file/d/1Nai2LAMwulqHuFJbA6VvTrJpKxgm1ZkS/view'},
+      {id:'t30',name:'Derivación implícita',file:'Más sobre derivadas.pdf',url:'https://drive.google.com/file/d/1Nai2LAMwulqHuFJbA6VvTrJpKxgm1ZkS/view'},
+      {id:'t31',name:'Recta tangente y recta normal a una curva',file:'Recta Tangente y Nm.pdf',url:'https://drive.google.com/file/d/1FVyjhidox50ZjLpeVJMZ76UvmR99PF4j/view'},
+    ]
+  },
+  {
+    id:'u10_12', title:'Unidades 10, 11 y 12', sub:'Integrales',
+    color:{badge:'#FAECE7',text:'#993C1D',fill:'#D85A30'},
+    topics:[
+      {id:'t32',name:'Concepto de primitiva y antiderivada',file:'Integrales_parte1.pdf',url:'https://drive.google.com/file/d/1_kV8nHs48munl9B2UA50i-CqOjlAOs_x/view'},
+      {id:'t33',name:'Integral indefinida: notación y propiedades',file:'Integrales_parte1.pdf',url:'https://drive.google.com/file/d/1_kV8nHs48munl9B2UA50i-CqOjlAOs_x/view'},
+      {id:'t34',name:'Integración directa (tabla de integrales)',file:'Integrales parte 2.pdf',url:'https://drive.google.com/file/d/1U1VRJMFjchsuuL_HRl9s_31H3cgyfOC5/view'},
+      {id:'t35',name:'Integración por sustitución / cambio de variable',file:'Integrales_parte1.pdf',url:'https://drive.google.com/file/d/1_kV8nHs48munl9B2UA50i-CqOjlAOs_x/view'},
+      {id:'t36',name:'Integración por partes (ILATE)',file:'Integrales parte 2.pdf',url:'https://drive.google.com/file/d/1U1VRJMFjchsuuL_HRl9s_31H3cgyfOC5/view'},
+      {id:'t37',name:'Potencias de funciones trigonométricas',file:'Integrales parte 3.pdf',url:'https://drive.google.com/file/d/18czYPLeVzqqGgXw37-RJUqFkTthG7Jp0/view'},
+      {id:'t38',name:'Integrales racionales: fracciones parciales (caso I, II)',file:'Racionales 1.pdf',url:'https://drive.google.com/file/d/17kWz57U1vMaKpcYsxZN7CA_YKrwB7Wre/view'},
+      {id:'t39',name:'Integrales racionales: raíces imaginarias (arctangente)',file:'Racionales 2.pdf',url:'https://drive.google.com/file/d/1hrq_y9_BLLmF280G1Jup6m9DgJSXAvWj/view'},
+      {id:'t40',name:'Integrales irracionales y binomias',file:'irracionales.pdf',url:'https://drive.google.com/file/d/1BWEEVsjEFCig7YkIiuogy5qIVRQAB-R-/view'},
+      {id:'t41',name:'Integral definida: sumas de Riemann, definición',file:'Integrales Definidas.pdf',url:'https://drive.google.com/file/d/10ieCVN0kK2mnWWQ4Vfl1dmI36DpRltZ9/view'},
+      {id:'t42',name:'Propiedades de la integral definida',file:'Propiedades de las integrales definidas.pdf',url:'https://drive.google.com/file/d/1gaoJtGditdV7vO_jsW8v6Wlj-1yVAnI1/view'},
+      {id:'t43',name:'Teorema Fundamental del Cálculo y Regla de Barrow',file:'Teoremas_Integrales.pdf',url:'https://drive.google.com/file/d/1Ddg0IcfUetW3xeF2UYUrNNpkNlDIKbbg/view'},
+      {id:'t44',name:'Teorema del Valor Medio integral',file:'Teoremas_Integrales.pdf',url:'https://drive.google.com/file/d/1Ddg0IcfUetW3xeF2UYUrNNpkNlDIKbbg/view'},
+      {id:'t45',name:'Aplicaciones: longitud de arco y area de superficie de revolución',file:'Aplicaciones de las integrales.pdf',url:'https://drive.google.com/file/d/1YRw-zuJYjf3uDdn6qt5cW0r5WcQ-z_DS/view'},
+    ]
+  }
+];
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem('ami_study_v1') || '{}'); } catch(e) {}
+
+function save() { try { localStorage.setItem('ami_study_v1', JSON.stringify(state)); } catch(e) {} }
+
+function toggle(id, e) { e.stopPropagation(); state[id] = !state[id]; save(); render(); }
+
+function resetAll() { if (!confirm('«Reiniciar todo el progreso?')) return; state = {}; save(); render(); }
+
+function toggleUnit(id) { state['__open_'+id] = state['__open_'+id] === false ? true : false; save(); render(); }
+
+function render() {
+  const container = document.getElementById('units');
+  container.innerHTML = '';
+  let total = 0, done = 0;
+  DATA.forEach(unit => {
+    const ud = unit.topics.filter(t => state[t.id]).length;
+    const ut = unit.topics.length;
+    total += ut; done += ud;
+    const pct = ut ? Math.round(ud/ut*100) : 0;
+    const isOpen = state['__open_'+unit.id] !== false;
+    const div = document.createElement('div');
+    div.className = 'unit';
+    div.innerHTML = `
+      <div class="unit-header" onclick="toggleUnit('${unit.id}')">
+        <div class="unit-badge" style="background:${unit.color.badge};color:${unit.color.text}">${pct}%</div>
+        <div class="unit-info">
+          <div class="unit-title">${unit.title}</div>
+          <div class="unit-sub">${unit.sub} · ${ud}/${ut}</div>
+        </div>
+        <div class="unit-chevron${isOpen?' open':''}">▶</div>
+      </div>
+      <div class="unit-mini-bar"><div class="unit-mini-fill" style="width:${pct}%;background:${unit.color.fill}"></div></div>
+      <div class="unit-body${isOpen?' open':''}">
+        <div class="section-lbl">Temas</div>
+        ${unit.topics.map(t => `
+          <div class="topic" onclick="toggle('${t.id}', event)">
+            <div class="check${state[t.id]?' done':''}"></div>
+            <div>
+              <div class="topic-name${state[t.id]?' done':''}">${t.name}</div>
+              <a class="topic-file" href="${t.url}" target="_blank" onclick="event.stopPropagation()">${t.file}</a>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('globalBar').style.width = pct+'%';
+  document.getElementById('globalLabel').textContent = `${done} de ${total} temas completados`;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-pend').textContent = total - done;
+  document.getElementById('s-pct').textContent = pct+'%';
+}
+render();
+</script>
+</body>
+</html>
